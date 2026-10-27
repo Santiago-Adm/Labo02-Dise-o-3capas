@@ -6,6 +6,7 @@ import org.example.application.service.cursoService;
 import org.example.application.service.estudianteService;
 import org.example.domain.repository.cursoRepository;
 import org.example.domain.repository.estudianteRepository;
+import org.example.infrastructure.adapter.out.persistence.repositoryFactory;
 import org.example.presentation.estudianteUI;
 import org.example.presentation.cursoUI;
 import org.example.infrastructure.adapter.out.persistence.estudianteRepositoryPostgres;
@@ -17,12 +18,10 @@ public class Main {
     static void main() {
         Scanner sc= new Scanner(System.in);
 
-        //Ensamblado estudiantes Hexagonal con PotsgreSQl
-        estudianteRepository estudianteRepository = new estudianteRepositoryPostgres();
-        estudianteService estudianteUseCase = new estudianteService(estudianteRepository);
+        // Main desconoce si hay uno, dos o diez repositorios detrás en Gestion estudiante
+        estudianteRepository estudianteRepo = repositoryFactory.crearEstudianteRepository();
+        estudianteUseCase estudianteUseCase = new estudianteService(estudianteRepo);
         estudianteUI estudianteUI = new estudianteUI(estudianteUseCase);
-
-        //Adaptador de salida
 
 
         //Ensamblado curso hexagonal con PotsgreSQL
