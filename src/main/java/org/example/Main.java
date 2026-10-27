@@ -23,11 +23,14 @@ public class Main {
         estudianteUseCase estudianteUseCase = new estudianteService(estudianteRepo);
         estudianteUI estudianteUI = new estudianteUI(estudianteUseCase);
 
+        cursoRepository cursoRepo = repositoryFactory.crearCursoRepository();
+        cursoUseCase cursoUseCase = new cursoService(cursoRepo);
+        cursoUI cursoUI = new cursoUI(cursoUseCase);
 
         //Ensamblado curso hexagonal con PotsgreSQL
-        cursoRepository cursoRepository = new cursoRepositoryPostgres();
-        cursoService cursoUseCase = new cursoService(cursoRepository);
-        cursoUI cursoUI = new cursoUI(cursoUseCase);
+        //cursoRepository cursoRepository = new cursoRepositoryPostgres();
+        //cursoService cursoUseCase = new cursoService(cursoRepository);
+        //cursoUI cursoUI = new cursoUI(cursoUseCase);
 
         int opcion;
 
