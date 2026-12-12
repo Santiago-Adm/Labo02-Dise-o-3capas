@@ -1,9 +1,10 @@
 package pe.edu.unsch.apiestudiantes.security;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,8 +30,8 @@ public class AuthController {
     private final JwtService jwtService;
 
     public AuthController(UserDetailsService userDetailsService,
-                          PasswordEncoder passwordEncoder,
-                          JwtService jwtService) {
+                        PasswordEncoder passwordEncoder,
+                        JwtService jwtService) {
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -39,14 +40,20 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request) {
         UserDetails user = userDetailsService.loadUserByUsername(request.username());
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+        if (!user.isEnabled() || !passwordEncoder.matches(request.password(), user.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Credenciales inválidas"));
+                      .body(Map.of("error", "Credenciales inválidas"));
         }
-        String token = jwtService.generarToken(user.getUsername());
+        String role = user.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .findFirst()
+                    .orElse("ROLE_ESTUDIANTE");
+
+        String token = jwtService.generarToken(user.getUsername(), role);
         return ResponseEntity.ok(Map.of(
-                "token", token,
-                "tokenType", "Bearer"
+                      "token", token,
+                      "tokenType", "Bearer",
+                      "role", role
         ));
     }
 }

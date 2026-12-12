@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Map;
 import java.util.function.Function;
 
 @Service
@@ -24,12 +25,13 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String generarToken(String username) {
+    public String generarToken(String username, String role) {
         Date ahora = new Date();
         Date expiracion = new Date(ahora.getTime() + expirationMs);
 
         return Jwts.builder()
                 .subject(username)
+                .claims(Map.of("role", role))
                 .issuedAt(ahora)
                 .expiration(expiracion)
                 .signWith(signingKey)
@@ -38,6 +40,10 @@ public class JwtService {
 
     public String extraerUsername(String token) {
         return extraerClaim(token, Claims::getSubject);
+    }
+
+    public String extraerRole(String token) {
+        return extraerClaim(token, claims -> claims.get("role", String.class));
     }
 
     public boolean esTokenValido(String token, String username) {
