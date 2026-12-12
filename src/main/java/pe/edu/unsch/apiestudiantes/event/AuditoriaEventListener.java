@@ -29,4 +29,15 @@ public class AuditoriaEventListener {
                 evento.nombre(),
                 evento.fechaHora());
     }
+
+    @EventListener
+    public void manejarEventoMatricula(MatriculaEvento evento) {
+        log.info("[AUDITORIA-MATRICULA] Operacion={} | ID={} | Estudiante={} | Curso={} | Periodo={} | Timestamp={}",
+                evento.tipoOperacion(),
+                evento.matriculaId(),
+                evento.codigoUniversitario(),
+                evento.codigoCurso(),
+                evento.periodoAcademico(),
+                evento.fechaHora());
+    }
 }
